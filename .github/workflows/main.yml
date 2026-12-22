@@ -11,11 +11,13 @@ permissions:
 
 jobs:
   build:
+    name: Build Spotikyle APK
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -24,9 +26,9 @@ jobs:
           java-version: '17'
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -41,14 +43,16 @@ jobs:
           elif [ -f ".github/workflows/spotikyle2.zip" ]; then
             ZIP=".github/workflows/spotikyle2.zip"
           else
-            echo "ERROR: ZIP file not found"
+            echo "ERROR: spotikyle2.zip not found"
             exit 1
           fi
 
-          echo "Checking ZIP file..."
+          echo "Checking ZIP..."
+
           unzip -t "$ZIP"
 
           echo "Extracting project..."
+
           unzip -o "$ZIP" -d project
 
       - name: Locate Android Project
@@ -58,8 +62,11 @@ jobs:
           GRADLEW=$(find project -type f -name gradlew | head -n 1)
 
           if [ -z "$GRADLEW" ]; then
-            echo "ERROR: Android Gradle project not found"
+            echo "ERROR: gradlew not found"
+
+            echo "Project files:"
             find project -maxdepth 4 -type f | head -n 100
+
             exit 1
           fi
 
@@ -67,7 +74,7 @@ jobs:
 
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
-          echo "Found project: $PROJECT_DIR"
+          echo "Android project found: $PROJECT_DIR"
 
       - name: Build APK
         shell: bash
@@ -84,14 +91,15 @@ jobs:
           APK=$(find project -type f -name "*.apk" | head -n 1)
 
           if [ -z "$APK" ]; then
-            echo "APK not generated"
+            echo "ERROR: APK not generated"
             exit 1
           fi
 
-          echo "APK READY: $APK"
+          echo "APK successfully generated:"
+          echo "$APK"
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Spotikyle-APK
           path: project/**/*.apk
